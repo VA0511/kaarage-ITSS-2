@@ -1,10 +1,10 @@
 // Minimal in-memory router. Any element with data-nav="Sxx" navigates on click,
-// but only along the edges defined in routes.js.
+// but only to header targets or along the edges defined in routes.js.
 //
 // There is deliberately no URL/hash routing: the browser Back button could
-// otherwise create transitions that are not in the diagram (e.g. S03 → S01 → back).
+// otherwise create transitions that are not in the diagram.
 
-import { START_SCREEN, TRANSITIONS } from './routes.js';
+import { START_SCREEN, TRANSITIONS, GLOBAL_TARGETS } from './routes.js';
 
 const screens = new Map(); // id -> { el, screen }
 const listeners = [];
@@ -19,7 +19,7 @@ export function getCurrentScreen() {
 }
 
 export function canNavigate(from, to) {
-  return Boolean(TRANSITIONS[from] && TRANSITIONS[from][to]);
+  return GLOBAL_TARGETS.includes(to) || Boolean(TRANSITIONS[from] && TRANSITIONS[from][to]);
 }
 
 export function onNavigate(listener) {
@@ -27,6 +27,7 @@ export function onNavigate(listener) {
 }
 
 export function navigate(to) {
+  if (to === current) return true;
   if (!canNavigate(current, to)) {
     console.warn(`[router] Blocked transition ${current} → ${to}: not in screen diagram.`);
     return false;

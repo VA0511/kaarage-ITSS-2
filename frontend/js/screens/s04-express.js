@@ -1,7 +1,8 @@
-// S04 Diễn đạt — transitions: Trang chủ → S01, Nhấn Xem gợi ý → S05
+// S04 Diễn đạt — transitions: Trang chủ → S01, Nhấn Xem gợi ý → S05, Tìm theo mô tả → S02
 
 import { state } from '../core/state.js';
 import { navigate } from '../core/router.js';
+import { ALL_LESSONS, ALL_TOPICS } from '../data/lessons.js';
 import { getConcepts, getSituations } from '../services/suggestionService.js';
 import { esc, collectRefs } from '../utils/dom.js';
 import { icons } from '../ui/icons.js';
@@ -14,9 +15,10 @@ const template = () => `
   </nav>
 
   <header class="screen-head">
-    <p class="eyebrow">S04</p>
+    <p class="eyebrow">Giao tiếp trên lớp</p>
     <h1 class="screen-title" tabindex="-1">Diễn đạt</h1>
     <p class="lead">Quên thuật ngữ tiếng Nhật? Chọn ý muốn nói để nhận cách diễn đạt đơn giản.</p>
+    <button type="button" class="btn btn-outline btn-sm head-action" data-ref="describe">${icons.search}<span>Tìm thuật ngữ theo mô tả</span></button>
   </header>
 
   <form class="express-form" data-ref="form" novalidate>
@@ -65,6 +67,11 @@ export default {
   mount(root) {
     root.innerHTML = template();
     refs = collectRefs(root);
+
+    refs.describe.addEventListener('click', () => {
+      Object.assign(state.lookup, { mode: 'description', query: '', lesson: ALL_LESSONS, topic: ALL_TOPICS });
+      navigate('S02');
+    });
 
     refs.concepts.addEventListener('click', (event) => {
       const chip = event.target.closest('[data-concept]');

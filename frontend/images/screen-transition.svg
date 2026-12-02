@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 170" font-family="sans-serif" font-size="12" text-anchor="middle">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker></defs>
+  <rect width="360" height="170" fill="#ffffff"/>
+  <g fill="#fdf0e8" stroke="#1f1d1a"><rect x="14" y="30" width="80" height="110" rx="8"/><rect x="140" y="30" width="80" height="110" rx="8"/><rect x="266" y="30" width="80" height="110" rx="8"/></g>
+  <g fill="#1f1d1a"><text x="54" y="90">ホーム</text><text x="180" y="90">検索</text><text x="306" y="90">詳細</text></g>
+  <g stroke="#c2410c" stroke-width="2" marker-end="url(#a)"><path d="M96 85H137"/><path d="M222 85H263"/></g>
+  <g fill="#c2410c" font-size="10"><text x="117" y="74">タップ</text><text x="243" y="74">選択</text></g>
+</svg>

@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -58,7 +58,7 @@
 }
 
 .btn-sm {
-  min-height: 32px;
+  min-height: 40px;
   padding: 0 10px;
   font-size: 0.875rem;
 }
@@ -101,7 +101,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 /* Ghost buttons have no visible box, so pull them out to align their text with the content edge. */
@@ -138,7 +138,7 @@
 }
 
 .screen-title {
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -182,7 +182,7 @@
 }
 
 .chip {
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -264,10 +264,8 @@
 
 .card-label {
   margin-bottom: 8px;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -317,6 +315,151 @@
   margin-top: 16px;
 }
 
+/* Segmented switch between two views or modes */
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.chips-sub {
+  margin-top: 8px;
+}
+
+.chips-sub .chip {
+  min-height: 40px;
+  font-size: 0.875rem;
+}
+
+.chips-filter {
+  margin-bottom: 16px;
+}
+
+.term-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  text-align: left;
+}
+
+.term-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tag-flush {
+  margin: 0 0 8px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.head-action {
+  margin-top: 12px;
+}
+
+.list-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.card .card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Forms */
+
+.form-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.form-row {
+  display: grid;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.required {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.textarea {
+  height: auto;
+  padding: 10px 14px;
+  resize: vertical;
+  font: inherit;
+}
+
+.textarea[lang="ja"] {
+  font-family: var(--font-jp);
+}
+
+.form-error {
+  color: #b91c1c;
+  font-size: 0.875rem;
+}
+
+.notice {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 0.875rem;
+}
+
+.toast-action {
+  margin-left: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fdba74;
+  font-weight: 700;
+}
+
 /* Toast */
 
 .toast {
@@ -330,6 +473,7 @@
   background: var(--text);
   color: #fff;
   font-size: 0.875rem;
+  width: max-content;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   transform: translateX(-50%);
 }

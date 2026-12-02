@@ -1,17 +1,17 @@
 /* Design tokens, reset and page layout. */
 
 :root {
-  --bg: #f7f6f3;
+  --bg: #f8f7f4;
   --surface: #ffffff;
   --surface-hover: #f0eee9;
-  --border: #e5e2db;
+  --border: #e8e4dd;
   --text: #1f1d1a;
   --muted: #6f6a62;
   --accent: #c2410c;
   --accent-hover: #9a3412;
   --accent-soft: #fdf0e8;
 
-  --radius: 14px;
+  --radius: 18px;
   --radius-sm: 10px;
   --shadow: 0 1px 2px rgba(31, 29, 26, 0.05);
 
@@ -99,9 +99,9 @@ button {
 
 .container {
   width: 100%;
-  max-width: 720px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 20px;
 }
 
 .app-header {
@@ -109,25 +109,94 @@ button {
   border-bottom: 1px solid var(--border);
 }
 
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
 .app-header .container {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  height: 56px;
+  justify-content: space-between;
+  column-gap: 16px;
+  min-height: 76px;
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
-.brand span {
+.app-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.app-nav button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.app-nav button:hover {
+  color: var(--text);
+}
+
+.app-nav button[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (max-width: 520px) {
+  .app-header .container {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+
+  .app-nav {
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .app-nav button {
+    flex: 1;
+    padding: 0 4px;
+  }
+}
+
+.brand-name > span {
   color: var(--accent);
   font-weight: 600;
 }
 
+.brand .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.25rem;
+}
+
 main.container {
-  padding-top: 20px;
-  padding-bottom: 80px;
+  padding-top: 28px;
+  padding-bottom: 72px;
 }
 
 .screen {

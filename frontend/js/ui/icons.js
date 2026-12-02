@@ -13,5 +13,7 @@ export const icons = {
   bookmark: svg(BOOKMARK),
   bookmarkFilled: svg(BOOKMARK, 'currentColor'),
   copy: svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),
-  plus: svg('<path d="M12 5v14"/><path d="M5 12h14"/>')
+  plus: svg('<path d="M12 5v14"/><path d="M5 12h14"/>'),
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  shuffle: svg('<path d="M4 7h3c5 0 5 10 10 10h3"/><path d="M4 17h3c5 0 5-10 10-10h3"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/>')
 };

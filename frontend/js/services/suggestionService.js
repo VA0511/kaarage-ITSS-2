@@ -27,6 +27,7 @@ export function buildSuggestion({ conceptId, customText = '', situation }) {
     sentence: { jp: template.lead + template.phrase, vi: template.vi },
     plain: { jp: concept.plainJp, romaji: concept.plainRomaji, vi: concept.plainVi },
     metaphor: concept.metaphor,
+    dailyJp: concept.dailyJp || '',
     enMapping: concept.enMapping
   };
 }

@@ -24,12 +24,12 @@ function content(s) {
   const sub = [s.label !== s.jpTerm ? s.label : '', s.enTerm].filter(Boolean).map(esc).join(' · ');
   return `
     <header class="screen-head">
-      <p class="eyebrow">S05 · ${esc(s.situationLabel)}</p>
+      <p class="eyebrow">${esc(s.situationLabel)}</p>
       <h1 class="screen-title" tabindex="-1" lang="ja">${esc(s.jpTerm)}</h1>
       ${sub ? `<p class="lead">${sub}</p>` : ''}
     </header>
 
-    <div class="stack">
+    <div class="stack grid-2 grid-lead">
       <article class="card card-accent">
         <h2 class="card-label">Câu phát biểu mẫu</h2>
         <p class="jp-text jp-lg" lang="ja">${esc(s.sentence.jp)}</p>
@@ -47,6 +47,7 @@ function content(s) {
 
       <article class="card">
         <h2 class="card-label">Ví dụ đời thường</h2>
+        ${s.dailyJp ? `<p class="jp-text" lang="ja">${esc(s.dailyJp)}</p>` : ''}
         <p>${esc(s.metaphor)}</p>
         <h2 class="card-label card-label-spaced">Từ khóa tiếng Anh</h2>
         <p class="mono">${esc(s.enMapping)}</p>

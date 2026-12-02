@@ -1,6 +1,6 @@
-# KARAAGE Lexicon — MVP Phase 1
+# Kotoba IT — MVP Phase 2
 
-Tra cứu thuật ngữ IT tiếng Nhật và gợi ý cách diễn đạt đơn giản cho sinh viên.
+Tra cứu thuật ngữ IT tiếng Nhật, ôn tập từ đã lưu, dùng mẫu câu giao tiếp và gợi ý cách diễn đạt đơn giản cho sinh viên.
 HTML, CSS, JavaScript thuần (ES modules), chưa có backend.
 
 ## Lấy code
@@ -37,26 +37,34 @@ Mở http://localhost:3000 (dừng server bằng `Ctrl + C`).
 
 ## Sơ đồ chuyển màn hình
 
+Thanh điều hướng trên đầu trang mở được S01, S02, S03, S04 và S06 từ mọi màn hình.
+Ngoài ra:
+
 | Từ | Thao tác | Đến |
 |---|---|---|
-| S01 Trang chủ | Chọn Tra cứu | S02 Tra cứu |
-| S01 Trang chủ | Chọn Diễn đạt | S04 Diễn đạt |
-| S02 Tra cứu | Trang chủ | S01 |
-| S02 Tra cứu | Xem từ đã lưu | S03 Ôn tập |
-| S03 Ôn tập | Quay lại | S02 |
-| S03 Ôn tập | Trang chủ | S01 |
-| S04 Diễn đạt | Trang chủ | S01 |
+| S01 Trang chủ | Thêm từ cá nhân | S07 Thêm từ |
+| S01 Trang chủ | Bấm vào từ lưu gần đây | S08 Chi tiết |
+| S02 Tra cứu | Bấm vào thuật ngữ | S08 Chi tiết |
+| S02 Tra cứu | Thêm từ cá nhân | S07 |
+| S03 Ôn tập | Bấm vào thuật ngữ / Xem chi tiết | S08 |
+| S08 Chi tiết | Quay lại | S01, S02 hoặc S03 (nơi đã mở) |
 | S04 Diễn đạt | Nhấn Xem gợi ý | S05 Gợi ý |
 | S05 Gợi ý | Nhấn Thử lại | S04 |
-| S05 Gợi ý | Trang chủ | S01 |
 
 Bảng này được khai báo duy nhất ở `frontend/js/core/routes.js`; router từ chối mọi chuyển màn hình khác.
+
+## Chưa hoàn thiện ở Phase 2
+
+- S07 mới có giao diện form, chưa lưu / sửa / xoá; chưa có tải tài liệu.
+- Tìm theo mô tả tiếng Việt là bản đầu tiên (khớp từ, chưa có từ đồng nghĩa).
+- Hình minh hoạ mới có cho 3 thuật ngữ. Chưa có bài tập ôn luyện.
 
 ## Cấu trúc
 
 ```
 frontend/
-├── index.html              # Khung trang: header, #app, toast
+├── index.html              # Khung trang: header + điều hướng, #app, toast
+├── images/                 # Hình minh hoạ thuật ngữ (SVG)
 ├── css/
 │   ├── base.css            # Biến màu/font, reset, layout
 │   ├── components.css      # Nút, input, chip, card, toast…
@@ -64,16 +72,20 @@ frontend/
 └── js/
     ├── main.js             # Gắn các màn hình và khởi động router
     ├── core/
-    │   ├── routes.js       # Sơ đồ chuyển màn hình S01–S05
+    │   ├── routes.js       # Sơ đồ chuyển màn hình S01–S08
     │   ├── router.js       # Điều hướng theo data-nav, chặn cạnh không hợp lệ
     │   └── state.js        # Trạng thái UI dùng chung giữa các màn hình
     ├── data/               # Dữ liệu tĩnh (thay bằng API khi có backend)
     │   ├── terms.js
     │   ├── lessons.js
     │   ├── concepts.js
-    │   └── situations.js
+    │   ├── situations.js
+    │   ├── phrases.js            # Mẫu câu giao tiếp
+    │   └── personalFields.js     # Trường nhập cho từ cá nhân
     ├── services/           # Logic xử lý, không đụng tới DOM
-    │   ├── termService.js        # Tìm kiếm, lưu từ, ghi nhanh
+    │   ├── termService.js        # Lưu từ, ghi nhanh
+    │   ├── searchService.js      # Tìm theo từ khoá và theo mô tả
+    │   ├── phraseService.js      # Mẫu câu và bản chỉnh sửa
     │   ├── suggestionService.js  # Tạo gợi ý diễn đạt
     │   └── storage.js            # localStorage
     ├── screens/            # Giao diện + sự kiện của từng màn hình
@@ -81,8 +93,11 @@ frontend/
     │   ├── s02-lookup.js
     │   ├── s03-review.js
     │   ├── s04-express.js
-    │   └── s05-suggest.js
-    ├── ui/                 # Icon, toast, clipboard
+    │   ├── s05-suggest.js
+    │   ├── s06-phrases.js
+    │   ├── s07-add.js
+    │   └── s08-detail.js
+    ├── ui/                 # Icon, toast, clipboard, markup dùng chung
     └── utils/              # Hàm tiện ích (escape HTML, chuẩn hoá chuỗi)
 ```
 
