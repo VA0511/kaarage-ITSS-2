@@ -617,6 +617,113 @@
   margin-top: 0;
 }
 
+.review-search {
+  max-width: 420px;
+}
+
+.flash-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.flash-end {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.quiz-card {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.quiz-types,
+.quiz-options {
+  display: grid;
+  gap: 8px;
+}
+
+.quiz-prompt {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.quiz-prompt-long {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+}
+
+.quiz-option:not([aria-disabled]):hover {
+  border-color: var(--accent);
+}
+
+.quiz-option[aria-disabled] {
+  cursor: default;
+}
+
+.quiz-option.is-correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.quiz-option.is-wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.quiz-note {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.is-correct .quiz-note,
+.is-correct-text {
+  color: var(--ok);
+}
+
+.is-wrong .quiz-note,
+.is-wrong-text {
+  color: var(--bad);
+}
+
+.is-correct-text,
+.is-wrong-text {
+  font-weight: 700;
+}
+
+.quiz-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quiz-score {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
 /* ---------- S04 Diễn đạt ---------- */
 
 .express-form {

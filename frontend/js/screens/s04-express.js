@@ -17,7 +17,6 @@ const template = () => `
   <header class="screen-head">
     <p class="eyebrow">Giao tiếp trên lớp</p>
     <h1 class="screen-title" tabindex="-1">Diễn đạt</h1>
-    <p class="lead">Quên thuật ngữ tiếng Nhật? Chọn ý muốn nói để nhận cách diễn đạt đơn giản.</p>
     <button type="button" class="btn btn-outline btn-sm head-action" data-ref="describe">${icons.search}<span>Tìm thuật ngữ theo mô tả</span></button>
   </header>
 

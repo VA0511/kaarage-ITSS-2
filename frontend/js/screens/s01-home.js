@@ -52,7 +52,7 @@ const template = () => `
     <span class="muted" data-ref="reviewMeta"></span>
   </div>
   <div class="choices">
-    ${choice({ to: 'S03', mark: '復', title: 'Ôn tập từ đã lưu', desc: 'Ghi nhớ từng từ qua flashcard.' })}
+    ${choice({ to: 'S03', mark: '復', title: 'Ôn tập từ đã lưu', desc: 'Flashcard và bài tập từ vựng.' })}
     ${choice({ to: 'S06', mark: '文', title: 'Mẫu câu giao tiếp', desc: 'Tìm câu phù hợp cho buổi học.' })}
     ${choice({ to: 'S04', mark: '話', title: 'Gợi ý diễn đạt', desc: 'Biến ý muốn nói thành tiếng Nhật.' })}
   </div>

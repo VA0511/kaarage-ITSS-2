@@ -1,5 +1,5 @@
 // S03 Ôn tập — transitions: Quay lại → S02, Trang chủ → S01, Xem chi tiết → S08
-// Two views over the saved words: a list and basic flashcards.
+// Three views over the saved words: a list, flashcards and exercises.
 
 import { state } from '../core/state.js';
 import { navigate } from '../core/router.js';
@@ -9,11 +9,14 @@ import { esc, collectRefs } from '../utils/dom.js';
 import { icons } from '../ui/icons.js';
 import { showToast } from '../ui/toast.js';
 import { readingLine } from '../ui/termParts.js';
+import { renderQuiz, handleQuizClick } from '../ui/quizView.js';
+import { matchByKeyword } from '../services/searchService.js';
+import { shuffle as shuffled } from '../services/quizService.js';
 
 let refs = {};
 let root = null;
 
-const VIEWS = { list: 'Danh sách', cards: 'Flashcard' };
+const VIEWS = { list: 'Danh sách', cards: 'Flashcard', quiz: 'Bài tập' };
 
 const template = () => `
   <nav class="screen-nav" aria-label="Điều hướng">
@@ -36,8 +39,16 @@ const template = () => `
   <div class="segmented" data-ref="views" role="group" aria-label="Cách ôn tập"></div>
   <div class="chips chips-filter" data-ref="filters" role="group" aria-label="Lọc từ đã lưu theo môn học"></div>
 
+  <div class="search review-search" data-ref="searchBox">
+    ${icons.search}
+    <label class="sr-only" for="saved-search">Tìm trong từ đã lưu</label>
+    <input id="saved-search" class="input search-input" type="search" data-ref="search"
+      placeholder="Tìm trong từ đã lưu" autocomplete="off" maxlength="100" />
+  </div>
+
   <ul class="review-list" data-ref="list"></ul>
   <div data-ref="cards"></div>
+  <div data-ref="quiz"></div>
 `;
 
 function explanation(term) {
@@ -100,11 +111,13 @@ function currentIndex(terms) {
   return Math.max(0, terms.findIndex((t) => t.id === state.review.cardId));
 }
 
+// The question side is the Japanese word, or the Vietnamese meaning when reversed.
 function cardFace(term, flipped) {
   if (!flipped) {
+    const reverse = state.review.reverse && !term.isNote;
     return `
-      <span class="flash-word" lang="ja">${esc(term.kanji)}</span>
-      <span class="flash-hint">Bấm để xem nghĩa</span>`;
+      <span class="flash-word${reverse ? ' flash-word-sm' : ''}"${reverse ? '' : ' lang="ja"'}>${esc(reverse ? term.vi : term.kanji)}</span>
+      <span class="flash-hint">${reverse ? 'Bấm để xem thuật ngữ tiếng Nhật' : 'Bấm để xem nghĩa'}</span>`;
   }
   const reading = readingLine(term);
   return `
@@ -119,7 +132,12 @@ function flashcards(terms) {
   const index = currentIndex(terms);
   const term = terms[index];
   state.review.cardId = term.id;
+  const { reverse, order } = state.review;
   return `
+    <div class="flash-options">
+      <button type="button" class="btn btn-ghost btn-sm" data-action="reverse" aria-pressed="${reverse}">Mặt trước: ${reverse ? 'Nghĩa tiếng Việt' : 'Tiếng Nhật'} ⇄</button>
+      ${order ? '<button type="button" class="btn btn-ghost btn-sm" data-action="unshuffle">Về thứ tự ban đầu</button>' : ''}
+    </div>
     <p class="flash-progress" aria-live="polite">Thẻ ${index + 1} / ${terms.length}</p>
     <button type="button" class="flash-card" data-action="flip" aria-pressed="${state.review.flipped}">
       ${cardFace(term, state.review.flipped)}
@@ -129,6 +147,7 @@ function flashcards(terms) {
       <button type="button" class="btn btn-outline" data-action="shuffle" ${terms.length < 2 ? 'disabled' : ''}>${icons.shuffle}<span>Xáo trộn</span></button>
       <button type="button" class="btn btn-primary" data-action="next" ${index === terms.length - 1 ? 'disabled' : ''}><span>Tiếp</span>${icons.arrowRight}</button>
     </div>
+    ${index === terms.length - 1 && terms.length > 1 ? '<p class="flash-end"><button type="button" class="text-button" data-action="restart">Đã hết bộ thẻ — học lại từ đầu</button></p>' : ''}
     <div class="flash-extra">
       <button type="button" class="btn btn-ghost btn-sm" data-action="open" data-id="${esc(term.id)}">Xem chi tiết</button>
       <button type="button" class="btn btn-ghost btn-sm" data-action="remove" data-id="${esc(term.id)}">${icons.bookmarkFilled}<span>Bỏ lưu</span></button>
@@ -149,6 +168,16 @@ function renderFilters(saved) {
     .join('');
 }
 
+function listItems(terms) {
+  const found = matchByKeyword(terms, state.review.query);
+  return found.length
+    ? found.map(reviewCard).join('')
+    : `<li class="empty">
+         <p>Không có từ đã lưu nào khớp.</p>
+         <button type="button" class="btn btn-outline" data-action="clear-search">Xóa từ khóa</button>
+       </li>`;
+}
+
 function render() {
   const saved = termService.getSavedTerms();
   const { view, hideMeaning } = state.review;
@@ -165,19 +194,25 @@ function render() {
   renderFilters(saved);
 
   const terms = deck();
+  refs.searchBox.hidden = !saved.length || !isList;
+  refs.search.value = state.review.query;
   refs.list.hidden = Boolean(saved.length) && !isList;
-  refs.cards.hidden = !saved.length || isList;
+  refs.cards.hidden = !saved.length || view !== 'cards';
   refs.cards.innerHTML = !refs.cards.hidden && terms.length ? flashcards(terms) : '';
+  // A running exercise stays available even if words were unsaved meanwhile.
+  refs.quiz.hidden = view !== 'quiz' || (!saved.length && !state.review.quiz);
+  refs.quiz.innerHTML = refs.quiz.hidden ? '' : renderQuiz(terms, state.review.lesson !== ALL_LESSONS);
 
   if (!saved.length) {
     refs.list.innerHTML = `
       <li class="empty">
         <p>Chưa có từ nào được lưu.</p>
-        <p class="empty-hint">Bấm “Lưu” bên cạnh thuật ngữ ở màn hình Tra cứu.</p>
+        <p class="empty-hint">Bấm “Lưu” bên cạnh thuật ngữ ở màn hình Tra cứu để dùng flashcard và bài tập.</p>
         <button type="button" class="btn btn-outline" data-nav="S02">${icons.arrowLeft}<span>Quay lại Tra cứu</span></button>
       </li>`;
+    refs.list.hidden = !refs.quiz.hidden;
   } else {
-    refs.list.innerHTML = terms.map(reviewCard).join('');
+    refs.list.innerHTML = listItems(terms);
   }
 }
 
@@ -211,16 +246,13 @@ function move(step) {
   render();
 }
 
-function shuffle() {
-  const ids = deck().map((t) => t.id);
-  for (let i = ids.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-  }
-  state.review.order = ids;
-  state.review.cardId = ids[0] ?? null;
-  state.review.flipped = false;
+function restartDeck(order) {
+  Object.assign(state.review, { order, cardId: null, flipped: false });
   render();
+}
+
+function shuffle() {
+  restartDeck(shuffled(deck().map((t) => t.id)));
 }
 
 // Re-rendering replaces the buttons, so move focus back to the same control.
@@ -240,9 +272,18 @@ function onClick(event) {
     return;
   }
 
+  if (state.review.view === 'quiz') {
+    const focus = handleQuizClick(event.target, deck());
+    if (focus) {
+      render();
+      refs.quiz.querySelector(focus)?.focus();
+      return;
+    }
+  }
+
   const chip = event.target.closest('[data-lesson]');
   if (chip) {
-    Object.assign(state.review, { lesson: chip.dataset.lesson, cardId: null, flipped: false, order: null });
+    Object.assign(state.review, { lesson: chip.dataset.lesson, cardId: null, flipped: false, order: null, quiz: null });
     render();
     return;
   }
@@ -265,10 +306,23 @@ function onClick(event) {
     return;
   }
 
+  if (action === 'clear-search') {
+    state.review.query = '';
+    render();
+    refs.search.focus();
+    return;
+  }
+
   if (action === 'flip') {
     state.review.flipped = !state.review.flipped;
     render();
-  } else if (action === 'prev') move(-1);
+  } else if (action === 'reverse') {
+    state.review.reverse = !state.review.reverse;
+    state.review.flipped = false;
+    render();
+  } else if (action === 'unshuffle') restartDeck(null);
+  else if (action === 'restart') restartDeck(state.review.order);
+  else if (action === 'prev') move(-1);
   else if (action === 'next') move(1);
   else if (action === 'shuffle') shuffle();
   refocus(action);
@@ -288,6 +342,11 @@ export default {
     });
 
     root.addEventListener('click', onClick);
+
+    refs.search.addEventListener('input', () => {
+      state.review.query = refs.search.value;
+      refs.list.innerHTML = listItems(deck());
+    });
 
     refs.cards.addEventListener('keydown', (event) => {
       const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];

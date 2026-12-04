@@ -13,7 +13,6 @@ const template = () => `
   <header class="screen-head">
     <p class="eyebrow">Nói đúng tình huống</p>
     <h1 class="screen-title" tabindex="-1">Mẫu câu giao tiếp</h1>
-    <p class="lead">Sao chép nhanh, hoặc sửa 〇〇 / △△ cho đúng tình huống. Bản sửa được lưu trên máy này.</p>
   </header>
 
   <div class="chips chips-filter" data-ref="categories" role="group" aria-label="Lọc theo tình huống"></div>

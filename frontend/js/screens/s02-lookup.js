@@ -14,7 +14,7 @@ let refs = {};
 
 const MODES = {
   keyword: { label: 'Theo từ khoá', placeholder: 'Kanji, cách đọc, nghĩa' },
-  description: { label: 'Theo mô tả (thử nghiệm)', placeholder: 'Mô tả điều bạn nhớ' }
+  description: { label: 'Theo mô tả', placeholder: 'Mô tả điều bạn nhớ' }
 };
 
 const template = () => `
@@ -28,7 +28,6 @@ const template = () => `
   <header class="screen-head">
     <p class="eyebrow">Từ điển IT</p>
     <h1 class="screen-title" tabindex="-1">Tra cứu</h1>
-    <p class="lead">Tìm đúng từ, hiểu đúng ngữ cảnh.</p>
   </header>
 
   <div class="lookup-search-bar">
@@ -38,7 +37,7 @@ const template = () => `
     ${icons.search}
     <label class="sr-only" for="term-search">Tìm thuật ngữ</label>
     <input id="term-search" class="input search-input" type="search" data-ref="search"
-      autocomplete="off" />
+      autocomplete="off" maxlength="200" />
   </div>
 
   </div>
@@ -70,6 +69,8 @@ const template = () => `
 
 function termItem(term) {
   const sub = readingLine(term);
+  // In description mode, show the text the user can compare with what they typed.
+  const desc = state.lookup.mode === 'description' ? term.viDesc || term.shortDesc : term.shortDesc;
   const category = categoryLabel(term);
   return `
     <li class="term">
@@ -80,28 +81,53 @@ function termItem(term) {
         </p>
         ${sub ? `<p class="term-sub">${sub}</p>` : ''}
         <p class="term-vi">${esc(term.vi)}</p>
-        ${term.shortDesc ? `<p class="term-desc">${esc(term.shortDesc)}</p>` : ''}
+        ${desc ? `<p class="term-desc">${esc(desc)}</p>` : ''}
         ${category ? `<p class="term-cat">${esc(category)}</p>` : ''}
       </div>
       ${saveButton(term)}
     </li>`;
 }
 
+// Why there is no result, and the most useful next step.
 function emptyState() {
-  const q = state.lookup.query.trim();
-  if (state.lookup.mode === 'description') {
+  const { query, mode, lesson, topic } = state.lookup;
+  const q = query.trim();
+  const describing = mode === 'description';
+
+  if (describing && !q) {
     return `
       <li class="empty">
-        <p>${q ? 'Chưa tìm được thuật ngữ khớp với mô tả.' : 'Mô tả điều bạn còn nhớ bằng tiếng Việt.'}</p>
-        <p class="empty-hint">${q ? 'Thử mô tả bằng từ khác, ngắn và cụ thể hơn.' : 'Ví dụ: “hàm tự gọi lại chính nó”.'}</p>
+        <p>Mô tả điều bạn còn nhớ bằng tiếng Việt.</p>
+        <p class="empty-hint">Ví dụ: “hàm tự gọi lại chính nó”.</p>
       </li>`;
   }
+
+  const filtered = lesson !== ALL_LESSONS || topic !== ALL_TOPICS;
+  const elsewhere = filtered ? termService.searchTerms({ query, mode }).length : 0;
+  if (elsewhere || (filtered && !q)) {
+    return `
+      <li class="empty">
+        <p>Không có kết quả trong bộ lọc đang chọn.</p>
+        <button type="button" class="btn btn-outline" data-action="clear-filters">${elsewhere ? `Xem ${elsewhere} kết quả ở mọi môn học` : 'Xóa bộ lọc'}</button>
+      </li>`;
+  }
+
+  if (describing) {
+    return `
+      <li class="empty">
+        <p>Chưa tìm được thuật ngữ khớp với mô tả.</p>
+        <p class="empty-hint">Thử nêu việc nó làm bằng vài từ cụ thể, ví dụ “chia truy cập cho nhiều máy chủ”.</p>
+      </li>`;
+  }
+
+  const described = termService.searchTerms({ query, mode: 'description' }).length;
   return `
     <li class="empty">
       <p>Không tìm thấy thuật ngữ phù hợp.</p>
       ${q ? `
         <p class="empty-hint">Nghe được từ này trên lớp? Lưu lại để tra sau.</p>
         <button type="button" class="btn btn-outline" data-action="save-note">${icons.plus}<span>Lưu “${esc(q)}”</span></button>
+        ${described ? `<button type="button" class="btn btn-outline" data-action="try-description">Tìm theo mô tả (${described} gợi ý)</button>` : ''}
       ` : ''}
     </li>`;
 }
@@ -134,13 +160,24 @@ function renderFilters() {
   refs.resetFilters.hidden = !count;
 }
 
+function summaryText(results) {
+  const { mode, query } = state.lookup;
+  if (mode !== 'description') return `${results.length} thuật ngữ`;
+  if (!query.trim()) return '';
+  if (results.approximate) return `Không có kết quả chắc chắn — ${results.length} gợi ý gần đúng`;
+  return `${results.length} gợi ý, xếp theo độ phù hợp`;
+}
+
 function renderList() {
   const results = termService.searchTerms(state.lookup);
-  const describing = state.lookup.mode === 'description';
-  refs.summary.textContent = describing && !state.lookup.query.trim()
-    ? ''
-    : `${results.length} ${describing ? 'gợi ý, xếp theo độ phù hợp' : 'thuật ngữ'}`;
+  refs.summary.textContent = summaryText(results);
   refs.list.innerHTML = results.length ? results.map(termItem).join('') : emptyState();
+}
+
+function clearFilters() {
+  Object.assign(state.lookup, { lesson: ALL_LESSONS, topic: ALL_TOPICS });
+  renderFilters();
+  renderList();
 }
 
 function onListClick(event) {
@@ -156,6 +193,18 @@ function onListClick(event) {
     const saved = handleSaveClick(toggle);
     renderSavedCount();
     showToast(saved ? 'Đã lưu vào Ôn tập' : 'Đã bỏ lưu');
+    return;
+  }
+
+  if (event.target.closest('[data-action="clear-filters"]')) {
+    clearFilters();
+    return;
+  }
+
+  if (event.target.closest('[data-action="try-description"]')) {
+    state.lookup.mode = 'description';
+    renderModes();
+    renderList();
     return;
   }
 
@@ -181,11 +230,7 @@ export default {
     const syncFilters = () => { refs.filterPanel.open = desktop.matches; };
     syncFilters();
     desktop.addEventListener('change', syncFilters);
-    refs.resetFilters.addEventListener('click', () => {
-      Object.assign(state.lookup, { lesson: ALL_LESSONS, topic: ALL_TOPICS });
-      renderFilters();
-      renderList();
-    });
+    refs.resetFilters.addEventListener('click', clearFilters);
 
     refs.search.addEventListener('input', () => {
       state.lookup.query = refs.search.value;

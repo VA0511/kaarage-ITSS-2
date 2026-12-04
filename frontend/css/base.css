@@ -10,6 +10,10 @@
   --accent: #c2410c;
   --accent-hover: #9a3412;
   --accent-soft: #fdf0e8;
+  --ok: #15803d;
+  --ok-soft: #ecfdf3;
+  --bad: #b91c1c;
+  --bad-soft: #fef2f2;
 
   --radius: 18px;
   --radius-sm: 10px;

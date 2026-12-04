@@ -55,6 +55,11 @@ function show(id, { focus }) {
   }
 }
 
+// Redraw the visible screen, e.g. after another tab changed the saved words.
+export function refreshCurrent() {
+  screens.get(current)?.screen.onEnter?.();
+}
+
 export function startRouter() {
   document.addEventListener('click', (event) => {
     const trigger = event.target.closest('[data-nav]');

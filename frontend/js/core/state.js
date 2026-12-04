@@ -7,7 +7,7 @@ import { DEFAULT_SITUATION } from '../data/situations.js';
 
 export const state = {
   lookup: { query: '', mode: 'keyword', lesson: ALL_LESSONS, topic: ALL_TOPICS },
-  review: { view: 'list', hideMeaning: false, lesson: ALL_LESSONS, cardId: null, flipped: false, order: null },
+  review: { view: 'list', hideMeaning: false, lesson: ALL_LESSONS, cardId: null, flipped: false, order: null, reverse: false, query: '', quizType: 'mixed', quiz: null },
   detail: { id: null, from: 'S02' },
   phrases: { category: 'all', editingId: null, draft: null },
   express: { conceptId: DEFAULT_CONCEPT_ID, customText: '', situation: DEFAULT_SITUATION }

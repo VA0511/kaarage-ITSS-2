@@ -1,6 +1,6 @@
 // App entry point: mounts each screen into #app and starts the router.
 
-import { registerScreen, startRouter, onNavigate } from './core/router.js';
+import { registerScreen, startRouter, onNavigate, refreshCurrent } from './core/router.js';
 import { SCREEN_TITLES } from './core/routes.js';
 import home from './screens/s01-home.js';
 import lookup from './screens/s02-lookup.js';
@@ -41,6 +41,8 @@ function init() {
   });
 
   startRouter();
+  // termService reloads the data first: its listener was added on import.
+  window.addEventListener('storage', refreshCurrent);
 }
 
 init();

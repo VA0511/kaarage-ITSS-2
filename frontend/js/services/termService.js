@@ -5,22 +5,35 @@ import { TERMS, DEFAULT_SAVED_IDS } from '../data/terms.js';
 import { ALL_LESSONS, ALL_TOPICS, NOTE_LESSON } from '../data/lessons.js';
 import { load, save } from './storage.js';
 import { normalize } from '../utils/text.js';
-import { matchByKeyword, matchByDescription } from './searchService.js';
+import { matchByKeyword } from './searchService.js';
+import { matchByDescription } from './descriptionSearch.js';
 
 const STORAGE = { saved: 'saved-ids', notes: 'notes' };
 
-let notes = load(STORAGE.notes, []);
+// Old or partially corrupted storage must not break search/review on reload.
+function validNotes(value) {
+  return Array.isArray(value) ? value.filter((note) => note && note.isNote === true
+    && typeof note.id === 'string' && note.id.startsWith('note-')
+    && typeof note.kanji === 'string' && note.kanji.trim()
+    && typeof note.vi === 'string') : [];
+}
+
+function validSaved(value) {
+  return new Set((Array.isArray(value) ? value : DEFAULT_SAVED_IDS)
+    .filter((id) => typeof id === 'string' && findTerm(id)));
+}
+
+let notes = validNotes(load(STORAGE.notes, []));
 // Set keeps insertion order, so the last item is the most recently saved.
 const storedIds = load(STORAGE.saved, DEFAULT_SAVED_IDS);
-let savedIds = new Set(Array.isArray(storedIds) ? storedIds : DEFAULT_SAVED_IDS);
-if (!Array.isArray(notes)) notes = [];
+let savedIds = validSaved(storedIds);
 
 // Keep two open tabs from overwriting each other's saved words.
-globalThis.addEventListener?.('storage', () => {
-  const ids = load(STORAGE.saved, [...savedIds]);
-  if (Array.isArray(ids)) savedIds = new Set(ids);
-  const stored = load(STORAGE.notes, notes);
-  if (Array.isArray(stored)) notes = stored;
+globalThis.addEventListener?.('storage', (event) => {
+  if (event.key !== null && !['karaage:saved-ids', 'karaage:notes'].includes(event.key)) return;
+  notes = validNotes(load(STORAGE.notes, []));
+  // Missing keys after removeItem()/clear() have the same defaults as a reload.
+  savedIds = validSaved(load(STORAGE.saved, DEFAULT_SAVED_IDS));
 });
 
 function allTerms() {
